@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Marble Jumble · portfolio demo</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #101a1c; color: #eee6da; font: 15px/1.5 system-ui, sans-serif; overflow: hidden; touch-action: none; }
+  #page { height: 100%; display: flex; align-items: center; justify-content: center; gap: 40px; }
+  #frame { position: relative; background: #000; flex: none; }
+  #unity-canvas { display: block; width: 100%; height: 100%; outline: none; }
+  #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #101a1c; text-align: center; padding: 24px; }
+  #loading b { font-size: 24px; font-weight: 650; }
+  #track { width: min(260px, 70%); height: 8px; border-radius: 4px; background: #3a322b; overflow: hidden; }
+  #bar { width: 0; height: 100%; background: #ffb638; }
+  #help { width: 260px; flex: none; }
+  #help h1 { font-size: 22px; margin: 0 0 4px; }
+  #help h2 { font-size: 15px; margin: 22px 0 6px; color: #ffb638; }
+  #help p { margin: 0 0 6px; }
+  #help ul { margin: 0; padding-left: 18px; }
+  #help small, #loading small { color: #b3a899; font-size: 13px; }
+  kbd { font: inherit; border: 1px solid #5a4f44; border-radius: 4px; padding: 0 6px; }
+  #full { font: inherit; color: inherit; background: none; border: 1px solid #5a4f44; border-radius: 6px; padding: 7px 14px; margin-top: 22px; cursor: pointer; }
+  #full:hover { border-color: #ffb638; }
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="frame">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <b>Marble Jumble</b>
+      <div id="track"><div id="bar"></div></div>
+      <div id="status">Loading…</div>
+      <small>Download size: about 33 MB</small>
+    </div>
+  </div>
+  <aside id="help">
+    <h1>Marble Jumble</h1>
+    <p>Marble shooter made with Unity.</p>
+    <h2>How to play</h2>
+    <ul>
+      <li>Click or tap where you want to shoot. Three or more balls of the same colour in a row disappear.</li>
+      <li>Click the cannon to swap the two balls.</li>
+      <li>Clear the whole chain before it reaches the hole.</li>
+      <li>Boosters are at the bottom of the screen.</li>
+    </ul>
+    <h2>Good to know</h2>
+    <p><small>Portfolio demo. No login, no payment, no server. The first 10 levels are open. Progress is saved in this browser. Download size: about 33 MB.</small></p>
+    <button id="full" type="button">Full screen</button>
+  </aside>
+</div>
+<script>
+  var canvas = document.querySelector("#unity-canvas"), frame = document.querySelector("#frame"), help = document.querySelector("#help");
+  function fit() {
+    // The game is drawn for a 9:16 screen: use the largest 9:16 window that fits.
+    var w = innerWidth, h = innerHeight, phone = w < h, fw = Math.min(w, Math.round(h * 9 / 16));
+    frame.style.width = fw + "px";
+    frame.style.height = Math.min(h, Math.round(fw * 16 / 9)) + "px";
+    help.style.display = !phone && w > fw + 330 ? "" : "none";
+  }
+  addEventListener("resize", fit);
+  fit();
+
+  var config = {
+    arguments: [],
+    dataUrl: "Build/marble.data.unityweb",
+    frameworkUrl: "Build/marble.framework.js.unityweb",
+    codeUrl: "Build/marble.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Portfolio demo",
+    productName: "Marble Jumble",
+    productVersion: "1.4.2",
+    devicePixelRatio: Math.min(devicePixelRatio || 1, 2)
+  };
+  var status = document.querySelector("#status"), bar = document.querySelector("#bar");
+  var script = document.createElement("script");
+  script.src = "Build/marble.loader.js";
+  script.onload = function () {
+    createUnityInstance(canvas, config, function (p) {
+      bar.style.width = Math.round(p * 100) + "%";
+      status.textContent = p < 0.9 ? "Loading… " + Math.round(p * 100) + "%" : "Starting…";
+    }).then(function (game) {
+      document.querySelector("#loading").remove();
+      document.querySelector("#full").onclick = function () { game.SetFullscreen(1); };
+      canvas.focus();
+    }).catch(function (e) { status.textContent = "The game could not start: " + e; });
+  };
+  script.onerror = function () { status.textContent = "The game files could not be loaded. Please reload the page."; };
+  document.body.appendChild(script);
+</script>
+</body>
+</html>
